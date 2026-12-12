@@ -13,6 +13,8 @@ import java.util.zip.Inflater;
 
 public class PacketDecoder extends ReplayingDecoder<Packet> {
 
+    private static final int MAX_UNCOMPRESSED_LENGTH = 5120;
+
     private final ClientOptions options;
     private final Inflater decompresser = new Inflater();
 
@@ -32,6 +34,8 @@ public class PacketDecoder extends ReplayingDecoder<Packet> {
                 byte[] compressedBytes = new byte[byteBuf.readableBytes()];
                 byteBuf.readBytes(compressedBytes);
 
+                if (uncompressed > MAX_UNCOMPRESSED_LENGTH) return;
+
                 decompresser.setInput(compressedBytes);
 
                 try {
@@ -46,6 +50,7 @@ public class PacketDecoder extends ReplayingDecoder<Packet> {
         }
 
         options.getStage().create(byteBuf, list);
+        byteBuf.release();
     }
 
 }

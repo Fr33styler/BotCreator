@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 
 public class ByteBufUtil {
 
+    private static final int MAX_TEXT_LENGTH = 1024;
     private static final int SEGMENT_BITS = 0x7F;
     private static final int CONTINUE_BIT = 0x80;
     private static final byte[] TEXT_START = { '"', 't', 'e', 'x', 't', '"', ':' };
@@ -62,7 +63,10 @@ public class ByteBufUtil {
     }
 
     public static String readTextFromJson(ByteBuf buf) {
-        byte[] array = new byte[readVarInt(buf)];
+        int length = readVarInt(buf);
+        if (length < 1) return "";
+
+        byte[] array = new byte[Math.min(length, MAX_TEXT_LENGTH)];
         buf.readBytes(array);
 
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
